@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      # Zola comes from mise.toml, the same pin Cloudflare Pages builds with.
+      - uses: jdx/mise-action@v5
+      - name: Build
+        run: mise run build
+      # External links are skipped: third-party sites going down shouldn't block a merge.
+      - name: Check internal links
+        run: zola check --skip-external-links
